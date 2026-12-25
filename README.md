@@ -87,7 +87,7 @@ Credentials obtained: `robert : dexter`
 ## Step 6: Authenticated Web Access
 Logged into `/login/` using `robert:dexter`. This account had Account Type: Software Engineer, with access to a "Download Stheno Development Package" button, linking to a randomly-named directory (`/login/A4YzJuxf6RxxNQF9/SthenoDev.zip`). Downloaded the package (SthenoDev.zip, ~47MB).
 
-![web_login_robert](06_web_login_robert)
+![web_login_robert](06_web_login_robert.png)
 
 ## Step 7: POP3 Mailbox Enumeration
 With valid credentials (`robert:dexter`), authenticated to the POP3 service on port 110 and retrieved all 8 messages in the mailbox.
