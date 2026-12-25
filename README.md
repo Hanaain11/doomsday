@@ -45,7 +45,7 @@ The login form at `/login/` (POST to `index.php`, fields `username` and `passwor
 
 This logged in as an account with Account Type: Administrator, which exposed a "Query Email" search function (POST field `qUser`) not available to lower-privilege accounts.
 
-[Insert login bypass screenshot here]
+![sqli_login_bypass](03_sqli_login_bypass.png)
 
 ## Step 4: UNION-Based SQL Injection — Data Extraction
 The "Query Email" function on the Administrator account was vulnerable to UNION-based SQL Injection, allowing extraction of arbitrary data from the backend MySQL database.
@@ -70,7 +70,7 @@ Extracted all usernames and password hashes in one query:
 
 This returned 8 username:MD5-hash pairs (SOP, ella, cory, robert, jason, james, christopher, admin).
 
-[Insert each SQLi screenshot here]
+![union_injection](04_union_injection.png)
 
 ## Step 5: Password Cracking (MD5 Hashes)
 Used John the Ripper with the rockyou.txt wordlist against all 8 extracted hashes.
@@ -82,12 +82,12 @@ Result: one password was recovered — `dexter`. Confirmed by hashing the candid
 
 Credentials obtained: `robert : dexter`
 
-[Insert john screenshot here]
+![john_crack](05_john_crack.png)
 
 ## Step 6: Authenticated Web Access
 Logged into `/login/` using `robert:dexter`. This account had Account Type: Software Engineer, with access to a "Download Stheno Development Package" button, linking to a randomly-named directory (`/login/A4YzJuxf6RxxNQF9/SthenoDev.zip`). Downloaded the package (SthenoDev.zip, ~47MB).
 
-[Insert screenshot here]
+![web_login_robert](06_web_login_robert)
 
 ## Step 7: POP3 Mailbox Enumeration
 With valid credentials (`robert:dexter`), authenticated to the POP3 service on port 110 and retrieved all 8 messages in the mailbox.
@@ -108,7 +108,8 @@ Key findings from the mailbox:
 - A temporary login password for robert was disclosed: `E3!fBv$3`
 - The password for SthenoDev.zip was disclosed in plaintext: `5Ve4QVgqrtmCbBfwWDh6QyTz3baLf6`
 
-[Insert POP3 screenshot here]
+![pop3_messages](07a_pop3_messages.png)
+![pop3_messages](07b_pop3_messages.png)
 
 ## Step 8: Extracting the Password-Protected ZIP
 SthenoDev.zip was AES-encrypted and password-protected. Rather than brute-forcing it (which was attempted first with John the Ripper and did not complete within a feasible timeframe), the password disclosed via POP3 enumeration (Step 7) was used directly.
@@ -119,12 +120,12 @@ Command:
 
 Result: three files extracted — `Project Atlas.pdf`, `STHENODEV.mp4`, and `SthenoDevTool` (an ELF 64-bit executable).
 
-[Insert extraction screenshot here]
+![zip_extraction](08_zip_extraction.png)
 
 ## Step 9: Analysis of Project Atlas.pdf
 The PDF documented the fictional "Project Atlas" — the architecture of an embedded flight-control system comprising three components: an LLC (Low-Level Controller), a Main Controller, and a CES (Customer Entertainment System). It detailed a file-based interface (via the fstream library) exposing sensor/actuator endpoints such as CLOCK, FLIGHTPLAN, RQTHURST, RQX/RQY/RQZ, and TEMPRQ — implying the Main Controller could potentially be manipulated through this interface. It also referenced a "Stheno Development Environment" accessible via the SthenoDevTool binary, and a code-push process requiring admin review.
 
-[Insert PDF screenshots here]
+![pdf_atlas](09_pdf_atlas.png)
 
 ## Step 10: Binary Analysis of SthenoDevTool
 Ran the binary to inspect its usage:
@@ -143,7 +144,7 @@ Further `strings` analysis of the challenge-response sequence revealed an intera
 
 Attempted further investigation with `strace`/`ltrace` to trace exact network payloads, but neither tool was available on the attacker machine and could not be installed due to no internet access on the isolated host-only network. Also searched the binary for environment-variable overrides or debug/bypass flags; none were found.
 
-[Insert binary analysis screenshots here]
+![sthenodevtool_binary](10_sthenodevtool_binary.png)
 
 ## Step 11: Source Code Disclosure via SQL Injection
 Leveraged the same UNION-based injection with MySQL's `LOAD_FILE()` function to read the web application's own PHP source code directly from the Administrator account's "Query Email" function:
@@ -157,7 +158,7 @@ This succeeded and disclosed the full PHP source, revealing:
 
 Attempted to escalate this file-read primitive to a file-write primitive (to drop a PHP webshell via `INTO OUTFILE`) to attempt a pivot toward 192.168.56.107, but this was unsuccessful — `@@secure_file_priv` returned NULL, and `INTO OUTFILE` attempts (to both `/var/www/html/` and `/tmp/`) consistently failed, indicating file-write via MySQL was disabled at the server configuration level even though `LOAD_FILE()` (read) still functioned.
 
-[Insert source code disclosure screenshot here]
+![loadlife_sourcecode](11_loadfile_sourcecode.png)
 
 ## Flag
 Not obtained within the time available for this submission. The investigation reached a point of strong access (database enumeration, cracked credentials, mailbox compromise, source code disclosure) but did not identify the final pivot required to reach 192.168.56.107 or trigger the "disable the doomsday device" condition described in the challenge brief.
