@@ -166,7 +166,7 @@ Not obtained within the time available for this submission. The investigation re
 ## Limitations and Analysis
 This box proved considerably more involved than a typical single-vulnerability CTF target. Several technical obstacles were encountered:
 
-1. Password cracking via `hashcat` repeatedly caused the attacker VM to become unresponsive, likely due to OpenCL/GPU driver issues inside a VirtualBox guest. This was mitigated by switching to `john` (John the Ripper), which does not rely on GPU acceleration and proved stable, though considerably slower for the ZIP archive's PBKDF2-based encryption — this is why the mailbox-disclosed password was used instead of a brute-force result.
+1. Password cracking via `hashcat` repeatedly caused the attacker VM to become unresponsive, likely due to OpenCL/GPU driver issues inside a VirtualBox guest. This was mitigated by switching to `john` (John the Ripper), which does not rely on GPU acceleration and proved stable, though considerably slower for the ZIP archive's PBKDF2-based encryption, this is why the mailbox-disclosed password was used instead of a brute-force result.
 
 2. The custom `SthenoDevTool` binary and its associated protocol on port 30109 appear to be a partially-implemented ("W.I.P.") feature based on the binary's own debug strings. Despite confirming genuine network-level client-server communication (via server-side connection logs), the expected Login/Create Account menu was never successfully reached interactively, and the "disabled" response appeared to be unconditional rather than credential-dependent.
 
@@ -174,4 +174,4 @@ This box proved considerably more involved than a typical single-vulnerability C
 
 4. The second target machine (192.168.56.107) was never directly reached, consistent with the lab's stated design, but no successful pivot path through 192.168.56.105 was found within the time available.
 
-Overall, the engagement demonstrated a full exploitation chain from initial reconnaissance through authentication bypass, privilege-driven data exfiltration, credential cracking, mailbox compromise, and source code disclosure — but fell short of full compromise and flag retrieval.
+Overall, the engagement demonstrated a full exploitation chain from initial reconnaissance through authentication bypass, privilege-driven data exfiltration, credential cracking, mailbox compromise, and source code disclosure but fell short of full compromise and flag retrieval.
