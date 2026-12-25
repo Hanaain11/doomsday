@@ -36,7 +36,7 @@ Ran Gobuster to enumerate hidden directories:
 
 Result: discovered `/login`, `/phpmyadmin`, `/flag.php`, `/resources`, and `/javascript`. `flag.php` returned "CTF has not been completed yet, keep going and check back here later."
 
-[Insert gobuster screenshot here]
+![gabuster](02_gabuster.png)
 
 ## Step 3: SQL Injection — Authentication Bypass
 The login form at `/login/` (POST to `index.php`, fields `username` and `password`) was vulnerable to classic SQL Injection. Submitting the payload below in the Username field bypassed authentication entirely:
