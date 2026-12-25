@@ -1,7 +1,7 @@
 # Doomsday: 1 — VulnHub CTF Writeup
 
 ## Name and Class
-Ain Hana L02 b03
+Ain Hana L01 b03
 
 ## Target
 Target 1: 192.168.56.105 (Doomsday CTF Control Server)
@@ -24,7 +24,7 @@ Result:
 - Port 110: POP3 ("POP3 server ready")
 - Port 30109: unknown custom service, responded with "Verison Out Of Date" to arbitrary input
 
-[Insert nmap screenshot here]
+![nmap scan](01_nmap_scan.png)
 
 Attempted to reach the second target, 192.168.56.107, but it was unreachable from the attacker machine (100% packet loss on ping). This matches the lab's documentation, which states this is intended behaviour due to firewall rules.
 
